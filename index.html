@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Journal Prompt</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap');
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #faf8f4;
+      --text: #2c2825;
+      --text-muted: #8a8279;
+      --accent: #6b5c4d;
+      --accent-hover: #57493c;
+      --border: #e2ddd6;
+      --card-bg: #ffffff;
+      --card-shadow: 0 2px 24px rgba(44, 40, 37, 0.06);
+      --prompt-bg: #fdfcfa;
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 640px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .date {
+      font-size: 0.8rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2.5rem;
+    }
+
+    .title {
+      font-family: 'Cormorant Garamond', 'Georgia', serif;
+      font-size: 2rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-weight: 300;
+      margin-bottom: 3rem;
+    }
+
+    /* Quill icon SVG button */
+    .prompt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.85rem 1.75rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: #fff;
+      background-color: var(--accent);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+      letter-spacing: 0.01em;
+    }
+
+    .prompt-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .prompt-btn:active {
+      transform: scale(0.98);
+    }
+
+    .prompt-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Prompt display area */
+    .prompt-area {
+      display: none;
+      margin-top: 0.5rem;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .prompt-area.visible {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .prompt-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2.5rem 2rem;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 1.5rem;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .prompt-text {
+      font-family: 'Cormorant Garamond', 'Georgia', serif;
+      font-size: 1.45rem;
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .shuffle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.25rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+      letter-spacing: 0.01em;
+    }
+
+    .shuffle-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .shuffle-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Initial state: show button centered */
+    .initial-view {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .initial-view.hidden {
+      display: none;
+    }
+
+    /* Divider */
+    .divider {
+      width: 40px;
+      height: 1px;
+      background: var(--border);
+      margin: 2rem auto;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 3rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+
+    @media (max-width: 480px) {
+      .title {
+        font-size: 1.65rem;
+      }
+      .prompt-text {
+        font-size: 1.25rem;
+      }
+      .prompt-card {
+        padding: 2rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <p class="date" id="today-date"></p>
+    <h1 class="title">Daily Journal</h1>
+    <p class="subtitle">A question to sit with today</p>
+
+    <div class="initial-view" id="initial-view">
+      <button class="prompt-btn" id="reveal-btn" aria-label="Reveal today's journal prompt">
+        <!-- Quill / feather pen icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/>
+          <line x1="16" y1="8" x2="2" y2="22"/>
+          <line x1="17.5" y1="15" x2="9" y2="15"/>
+        </svg>
+        Today's Journal Prompt
+      </button>
+    </div>
+
+    <div class="prompt-area" id="prompt-area">
+      <div class="prompt-card">
+        <p class="prompt-text" id="prompt-text"></p>
+      </div>
+      <button class="shuffle-btn" id="shuffle-btn" aria-label="Get a different prompt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 3 21 3 21 8"/>
+          <line x1="4" y1="20" x2="21" y2="3"/>
+          <polyline points="21 16 21 21 16 21"/>
+          <line x1="15" y1="15" x2="21" y2="21"/>
+          <line x1="4" y1="4" x2="9" y2="9"/>
+        </svg>
+        Get Different Question
+      </button>
+    </div>
+
+    <div class="footer" id="footer" style="display:none;">
+      Pause. Reflect. Write.
+    </div>
+  </div>
+
+  <script>
+    // ── Prompts with weight tiers ──────────────────────────────
+    const HIGH = 'high';
+    const MED  = 'medium';
+    const LOW  = 'low';
+
+    const prompts = [
+      { text: "What season of your life are you in right now? What invitation is life offering you right now? How can you accept it?", tier: HIGH },
+      { text: "Which parts of your life feel most alive with magic right now? How can you invite more of that in?", tier: HIGH },
+      { text: "Which part of yourself keeps knocking at the door, asking to be let in?", tier: HIGH },
+      { text: "What's one thing you've been avoiding feeling? What happens when you let yourself feel it fully?", tier: HIGH },
+      { text: "Which decision are you postponing that, if made, would give you the most relief?", tier: HIGH },
+      { text: "Where in your life are you seeking permission instead of giving it to yourself?", tier: HIGH },
+      { text: "Where does your heart go wandering when you forget to guard its path?", tier: HIGH },
+      { text: "Where in your life are you resisting what is, rather than using it as fuel for what could be?", tier: MED },
+      { text: "If you truly believed life is conspiring in your favor, how would you interpret your current challenges differently?", tier: MED },
+      { text: "If you fully trusted the timing of your life, how would you move differently?", tier: MED },
+      { text: "What belief about yourself, if fully embraced, would transform your life most significantly right now?", tier: MED },
+      { text: "What are you pruning in your life to make space for new growth?", tier: MED },
+      { text: "How are you being complicit in the parts of your life you say that you want to change?", tier: MED },
+      { text: "What are the most important lessons you've learned in this season of your life? Think about the lessons that the universe seems to be shoving down your throat in every aspect of your life?", tier: MED },
+      { text: "What would you create if you truly believe that joy was as valid of motivation as duty?", tier: MED },
+      { text: "What would it look like to fully embrace playfulness and spontaneity? What would change in your daily actions?", tier: MED },
+      { text: "What unexpected directions is your intuition taking you as you move into this next Epoch of your existence?", tier: LOW },
+      { text: "Write this journal from a version of yourself that's in the next iteration of your life \u2013 they've surpassed this current period of your life and its struggles. What advice would you give to yourself?", tier: LOW },
+      { text: "What threshold have you circled 1000 times, yet never crossed?", tier: LOW },
+      { text: "What is a beautiful question you have cradled through years of doubt? It is too precious to ask. The question that you are afraid the answer will come back as no.", tier: LOW },
+      { text: "What do you deeply know about yourself but struggle to admit openly, even in private? Why?", tier: LOW },
+      { text: "What is an idea about the future that you think about jokingly? What if you took that idea seriously \u2013 what would your life look like?", tier: LOW },
+      { text: "What feels risky to want right now? What doors might open if you fully allow yourself to want this openly, without apology?", tier: LOW },
+      { text: "What if the part of yourself that you wanted to hide away was exactly the part that you need to become the fullest version of yourself in this moment \u2013 what would that look like? What would it look like to lean into the parts of yourself that you've been trying so hard to exile?", tier: LOW },
+      { text: "What do you know right now that a past iteration of you was desperate to understand?", tier: LOW },
+      { text: "What would it look like if all your day-to-day decisions were completely guided by intuition?", tier: LOW },
+      { text: "If every person had one hidden superpower that's just a slight exaggeration of their natural tendencies, what would your hidden superpower be? How could you use it to your advantage?", tier: LOW },
+    ];
+
+    const highPrompts = prompts.filter(p => p.tier === HIGH);
+    const medPrompts  = prompts.filter(p => p.tier === MED);
+    const lowPrompts  = prompts.filter(p => p.tier === LOW);
+
+    // ── Seeded PRNG (mulberry32) ───────────────────────────────
+    function mulberry32(seed) {
+      return function() {
+        seed |= 0;
+        seed = seed + 0x6D2B79F5 | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = t + Math.imul(t ^ (t >>> 7), 61 | t) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Turn a date string like "2026-02-06" into a numeric seed
+    function dateSeed(dateStr) {
+      let hash = 0;
+      for (let i = 0; i < dateStr.length; i++) {
+        hash = ((hash << 5) - hash) + dateStr.charCodeAt(i);
+        hash |= 0;
+      }
+      return hash;
+    }
+
+    // ── Pick a weighted-random prompt given a PRNG function ────
+    function pickPrompt(rng) {
+      const tierRoll = rng();
+      let pool;
+      if (tierRoll < 0.40) {
+        pool = highPrompts;
+      } else if (tierRoll < 0.75) {
+        pool = medPrompts;
+      } else {
+        pool = lowPrompts;
+      }
+      const idx = Math.floor(rng() * pool.length);
+      return pool[idx].text;
+    }
+
+    // ── Date formatting ────────────────────────────────────────
+    function todayString() {
+      const d = new Date();
+      return d.getFullYear() + '-' +
+        String(d.getMonth() + 1).padStart(2, '0') + '-' +
+        String(d.getDate()).padStart(2, '0');
+    }
+
+    function formatDate(d) {
+      const months = [
+        'January','February','March','April','May','June',
+        'July','August','September','October','November','December'
+      ];
+      const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      return days[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+    }
+
+    // ── State ──────────────────────────────────────────────────
+    let shuffleCount = 0;
+    const dailySeed = dateSeed(todayString());
+    const dailyRng = mulberry32(dailySeed);
+    const dailyPrompt = pickPrompt(dailyRng);
+
+    // ── DOM setup ──────────────────────────────────────────────
+    document.getElementById('today-date').textContent = formatDate(new Date());
+
+    const initialView = document.getElementById('initial-view');
+    const promptArea  = document.getElementById('prompt-area');
+    const promptText  = document.getElementById('prompt-text');
+    const footer      = document.getElementById('footer');
+
+    document.getElementById('reveal-btn').addEventListener('click', function() {
+      promptText.textContent = dailyPrompt;
+      initialView.classList.add('hidden');
+      promptArea.classList.add('visible');
+      footer.style.display = 'block';
+    });
+
+    document.getElementById('shuffle-btn').addEventListener('click', function() {
+      shuffleCount++;
+      // Create a new RNG seeded from today's date + shuffle count
+      const shuffleSeed = dateSeed(todayString() + '-shuffle-' + shuffleCount);
+      const shuffleRng = mulberry32(shuffleSeed);
+      const newPrompt = pickPrompt(shuffleRng);
+
+      // Re-trigger animation
+      const card = document.querySelector('.prompt-card');
+      card.style.animation = 'none';
+      // Force reflow
+      void card.offsetHeight;
+      card.style.animation = 'fadeIn 0.5s ease';
+
+      promptText.textContent = newPrompt;
+    });
+  </script>
+
+</body>
+</html>
